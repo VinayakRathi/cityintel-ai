@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "seed:technicians": "node seed-technician-users.js",
+    "seed:all": "node seed-comprehensive-data.js && node seed-technician-users.js"
+  }
+}
+
+Note: Add these scripts to your existing package.json scripts section.
+
+After adding, you can run:
+- npm run seed:technicians (to seed only technicians)
+- npm run seed:all (to seed everything including technicians)

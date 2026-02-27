@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strict Municipal Complaint Processor - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #7f8c8d;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .output-box {
+            background: #f0f9ff;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .output-box.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .output-label {
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .output-text {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #1e293b;
+        }
+
+        .error-box {
+            background: #fee;
+            border: 2px solid #fcc;
+            border-radius: 8px;
+            padding: 15px;
+            color: #c33;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error-box.show {
+            display: block;
+        }
+
+        .examples {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .examples h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .example-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .example-item:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .example-input {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .example-arrow {
+            color: #95a5a6;
+            margin: 5px 0;
+        }
+
+        .example-output {
+            color: #27ae60;
+            font-size: 14px;
+        }
+
+        .rules-info {
+            background: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #34495e;
+        }
+
+        .rules-info strong {
+            display: block;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .rules-info ul {
+            margin: 8px 0 0 20px;
+            padding: 0;
+        }
+
+        .rules-info li {
+            margin: 6px 0;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #27ae60;
+            box-shadow: 0 0 8px rgba(39, 174, 96, 0.6);
+        }
+
+        .status-offline {
+            background: #e74c3c;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #95a5a6;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ Strict Municipal Complaint Processor</h1>
+            <p>Clean and standardize complaints for official municipal records</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <label class="label">
+                    <span class="status-indicator" id="statusIndicator"></span>
+                    Enter Your Complaint (any language, any format)
+                </label>
+                <textarea 
+                    id="inputText" 
+                    placeholder="Example: lekage of waer pipelean on main road&#10;या&#10;मुख्य सड़क पर पानी का पाइप लीक हो रहा है&#10;&#10;Type anything - spelling mistakes, Hindi, informal language - it will be cleaned!"
+                ></textarea>
+                <div class="char-count">
+                    <span id="charCount">0</span> characters
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" id="processBtn">
+                    ✨ Clean & Standardize
+                </button>
+                <button class="btn-secondary" id="clearBtn">
+                    🗑️ Clear
+                </button>
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+
+            <div class="output-box" id="outputBox">
+                <div class="output-label">
+                    ✅ Cleaned & Standardized Complaint
+                </div>
+                <div class="output-text" id="outputText"></div>
+            </div>
+
+            <div class="examples">
+                <h3>📝 Click to Try Examples:</h3>
+                
+                <div class="example-item" data-text="lekage of waer pipelean on main road">
+                    <div class="example-input">❌ lekage of waer pipelean on main road</div>
+                    <div class="example-arrow">↓</div>
+                    <div class="example-output">✅ Leakage of water pipeline on the main road.</div>
+                </div>
+
+                <div class="example-item" data-text="plz fix the water leak asap its very bad">
+                    <div class="example-input">❌ plz fix the water leak asap its very bad</div>
+                    <div class="example-arrow">↓</div>
+                    <div class="example-output">✅ Please repair the water leakage immediately as it is severely deteriorated.</div>
+                </div>
+
+                <div class="example-item" data-text="big hole in road near school very dangerous">
+                    <div class="example-input">❌ big hole in road near school very dangerous</div>
+                    <div class="example-arrow">↓</div>
+                    <div class="example-output">✅ Large pothole in the road near the school is hazardous.</div>
+                </div>
+
+                <div class="example-item" data-text="garbage everywhere stinking very dirty">
+                    <div class="example-input">❌ garbage everywhere stinking very dirty</div>
+                    <div class="example-arrow">↓</div>
+                    <div class="example-output">✅ Accumulation of solid waste with foul odor creating unhygienic conditions.</div>
+                </div>
+
+                <div class="example-item" data-text="no light in street from 3 days">
+                    <div class="example-input">❌ no light in street from 3 days</div>
+                    <div class="example-arrow">↓</div>
+                    <div class="example-output">✅ Streetlight malfunction for three days.</div>
+                </div>
+            </div>
+
+            <div class="rules-info">
+                <strong>✓ Automatic Processing (14 Strict Rules):</strong>
+                <ul>
+                    <li>Detects input language automatically</li>
+                    <li>Translates Hindi/regional languages to English</li>
+                    <li>Corrects 100% of spelling mistakes</li>
+                    <li>Corrects 100% of grammar mistakes</li>
+                    <li>Fixes sentence structure</li>
+                    <li>Adds missing articles (the, a, an)</li>
+                    <li>Converts informal to formal municipal language</li>
+                    <li>Removes profanity and slang</li>
+                    <li>Formats for official records</li>
+                    <li>Returns ONLY the cleaned text</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8006';
+        
+        const inputText = document.getElementById('inputText');
+        const processBtn = document.getElementById('processBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const outputBox = document.getElementById('outputBox');
+        const outputText = document.getElementById('outputText');
+        const errorBox = document.getElementById('errorBox');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const charCount = document.getElementById('charCount');
+
+        // Check service status
+        async function checkStatus() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                if (response.ok) {
+                    statusIndicator.className = 'status-indicator status-online';
+                    return true;
+                }
+            } catch (error) {
+                statusIndicator.className = 'status-indicator status-offline';
+                return false;
+            }
+        }
+
+        // Update character count
+        inputText.addEventListener('input', () => {
+            charCount.textContent = inputText.value.length;
+        });
+
+        // Process complaint
+        async function processComplaint() {
+            const text = inputText.value.trim();
+            
+            if (!text) {
+                showError('Please enter a complaint');
+                return;
+            }
+
+            // Check service status first
+            const isOnline = await checkStatus();
+            if (!isOnline) {
+                showError('Service is offline. Please start the service: python strict_complaint_processor.py');
+                return;
+            }
+
+            processBtn.disabled = true;
+            processBtn.innerHTML = '<div class="spinner"></div> Processing...';
+            hideError();
+            outputBox.classList.remove('show');
+
+            try {
+                const response = await fetch(`${API_URL}/process`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    outputText.textContent = data.cleaned;
+                    outputBox.classList.add('show');
+                } else {
+                    const error = await response.json();
+                    showError(error.detail || 'Processing failed');
+                }
+            } catch (error) {
+                showError('Failed to connect to service. Make sure it\'s running on port 8006');
+            } finally {
+                processBtn.disabled = false;
+                processBtn.innerHTML = '✨ Clean & Standardize';
+            }
+        }
+
+        // Clear all
+        function clearAll() {
+            inputText.value = '';
+            outputBox.classList.remove('show');
+            hideError();
+            charCount.textContent = '0';
+        }
+
+        // Show error
+        function showError(message) {
+            errorBox.textContent = '⚠️ ' + message;
+            errorBox.classList.add('show');
+        }
+
+        // Hide error
+        function hideError() {
+            errorBox.classList.remove('show');
+        }
+
+        // Event listeners
+        processBtn.addEventListener('click', processComplaint);
+        clearBtn.addEventListener('click', clearAll);
+
+        // Keyboard shortcut: Ctrl+Enter to process
+        inputText.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                processComplaint();
+            }
+        });
+
+        // Example click handlers
+        document.querySelectorAll('.example-item').forEach(item => {
+            item.addEventListener('click', () => {
+                inputText.value = item.dataset.text;
+                charCount.textContent = item.dataset.text.length;
+                inputText.focus();
+            });
+        });
+
+        // Check status on load
+        checkStatus();
+    </script>
+</body>
+</html>

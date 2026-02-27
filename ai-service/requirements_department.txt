@@ -1,0 +1,22 @@
+# CityIntel Department Prediction Service Requirements
+# TensorFlow/Keras model integration for automatic department classification
+
+# Core Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# TensorFlow & Keras
+tensorflow==2.15.0
+keras==2.15.0
+
+# Image Processing
+opencv-python==4.8.1.78
+numpy==1.24.3
+Pillow==10.1.0
+
+# HTTP Requests
+requests==2.31.0
+
+# Optional: GPU support (uncomment if using GPU)
+# tensorflow-gpu==2.15.0

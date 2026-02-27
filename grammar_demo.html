@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Correction Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .demo-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .correction-preview {
+            background: #f8f9fa;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .change-item {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #ffc107;
+        }
+        .original-text {
+            text-decoration: line-through;
+            color: #dc3545;
+        }
+        .corrected-text {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .example-btn {
+            margin: 5px;
+        }
+        .loading {
+            display: none;
+        }
+        .loading.active {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">
+                    <i class="bi bi-magic"></i>
+                    AI Grammar Correction Demo
+                </h3>
+                <small>Smart Urban Grievance System</small>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Try it out!</strong> Type a complaint with spelling or grammar errors, or click an example below.
+                </div>
+
+                <!-- Example Buttons -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Quick Examples:</label>
+                    <div>
+                        <button class="btn btn-sm btn-outline-primary example-btn" onclick="setExample(0)">
+                            Water Leak
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary example-btn" onclick="setExample(1)">
+                            Road Pothole
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary example-btn" onclick="setExample(2)">
+                            Street Light
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary example-btn" onclick="setExample(3)">
+                            Garbage Issue
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary example-btn" onclick="setExample(4)">
+                            Drainage Block
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Your Complaint:</label>
+                    <textarea 
+                        id="inputText" 
+                        class="form-control" 
+                        rows="4" 
+                        placeholder="Type your complaint here... (e.g., 'water pipe is leakng from 2 days nobody camed')"
+                    ></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2 mb-3">
+                    <button class="btn btn-success" onclick="correctText()">
+                        <i class="bi bi-check-circle"></i>
+                        Correct Grammar
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearAll()">
+                        <i class="bi bi-x-circle"></i>
+                        Clear
+                    </button>
+                    <span class="loading spinner-border spinner-border-sm ms-2" role="status"></span>
+                </div>
+
+                <!-- Results Area -->
+                <div id="results" style="display: none;">
+                    <hr>
+                    
+                    <!-- Corrected Text -->
+                    <div class="correction-preview">
+                        <h5 class="mb-3">
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                            Corrected Text
+                        </h5>
+                        <p id="correctedText" class="mb-0 fs-5"></p>
+                    </div>
+
+                    <!-- Statistics -->
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Corrections Made</h6>
+                                    <h3 id="correctionCount" class="mb-0">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Confidence</h6>
+                                    <h3 id="confidence" class="mb-0">0%</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h6 class="text-muted">Response Time</h6>
+                                    <h3 id="responseTime" class="mb-0">0ms</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Changes List -->
+                    <div class="mt-3">
+                        <h5><i class="bi bi-list-check"></i> Changes Made:</h5>
+                        <div id="changesList"></div>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="alert alert-danger mt-3" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Service Status -->
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="bi bi-gear"></i>
+                    Service Status
+                </h6>
+                <div id="serviceStatus" class="text-muted">
+                    Checking...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8002';
+        
+        const examples = [
+            "water pipe is leakng from 2 days nobody camed",
+            "road have big pothol near my home pls repair fast",
+            "street light not working since last weak pls fix asap",
+            "garbage not collected from many days smell is very bad",
+            "drainage is block water is overflow in street"
+        ];
+
+        function setExample(index) {
+            document.getElementById('inputText').value = examples[index];
+        }
+
+        async function correctText() {
+            const inputText = document.getElementById('inputText').value.trim();
+            
+            if (!inputText) {
+                showError('Please enter some text to correct');
+                return;
+            }
+
+            // Show loading
+            document.querySelector('.loading').classList.add('active');
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+
+            const startTime = Date.now();
+
+            try {
+                const response = await fetch(`${API_URL}/correct`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: inputText,
+                        preserve_intent: true
+                    })
+                });
+
+                const responseTime = Date.now() - startTime;
+
+                if (!response.ok) {
+                    throw new Error('Service returned an error');
+                }
+
+                const data = await response.json();
+                displayResults(data, responseTime);
+
+            } catch (error) {
+                showError('Failed to connect to grammar service. Make sure it\'s running on port 8002.');
+                console.error(error);
+            } finally {
+                document.querySelector('.loading').classList.remove('active');
+            }
+        }
+
+        function displayResults(data, responseTime) {
+            document.getElementById('correctedText').textContent = data.corrected;
+            document.getElementById('correctionCount').textContent = data.corrections.length;
+            document.getElementById('confidence').textContent = Math.round(data.confidence * 100) + '%';
+            document.getElementById('responseTime').textContent = responseTime + 'ms';
+
+            // Display changes
+            const changesList = document.getElementById('changesList');
+            changesList.innerHTML = '';
+
+            if (data.corrections.length === 0) {
+                changesList.innerHTML = '<div class="alert alert-success">No corrections needed! Text is already correct.</div>';
+            } else {
+                data.corrections.forEach((correction, index) => {
+                    const changeItem = document.createElement('div');
+                    changeItem.className = 'change-item';
+                    changeItem.innerHTML = `
+                        <span class="badge bg-secondary">${correction.type}</span>
+                        <span class="original-text">${correction.original}</span>
+                        →
+                        <span class="corrected-text">${correction.corrected || correction.suggestion}</span>
+                    `;
+                    changesList.appendChild(changeItem);
+                });
+            }
+
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        // Check service status on load
+        async function checkServiceStatus() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                const data = await response.json();
+                document.getElementById('serviceStatus').innerHTML = `
+                    <span class="text-success">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Service is running (${data.version})
+                    </span>
+                `;
+            } catch (error) {
+                document.getElementById('serviceStatus').innerHTML = `
+                    <span class="text-danger">
+                        <i class="bi bi-x-circle-fill"></i>
+                        Service is not available. Please start the grammar service.
+                    </span>
+                `;
+            }
+        }
+
+        // Check status on page load
+        checkServiceStatus();
+
+        // Allow Enter key to submit (with Shift+Enter for new line)
+        document.getElementById('inputText').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                correctText();
+            }
+        });
+    </script>
+</body>
+</html>
